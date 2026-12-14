@@ -19,7 +19,8 @@ class QRScanner : CDVPlugin, AVCaptureMetadataOutputObjectsDelegate {
             case UIInterfaceOrientation.landscapeRight:
                 return AVCaptureVideoOrientation.landscapeRight;
             default:
-                return AVCaptureVideoOrientation.portraitUpsideDown;
+                // unknown (e.g. no window yet): assume upright rather than upside down
+                return AVCaptureVideoOrientation.portrait;
             }
         }
 
@@ -31,7 +32,9 @@ class QRScanner : CDVPlugin, AVCaptureMetadataOutputObjectsDelegate {
                 }
             }
             
-            self.videoPreviewLayer?.connection?.videoOrientation = interfaceOrientationToVideoOrientation(UIApplication.shared.statusBarOrientation);
+            // UIApplication.statusBarOrientation is a no-op (always unknown) since iOS 27
+            let orientation = self.window?.windowScene?.interfaceOrientation ?? .portrait;
+            self.videoPreviewLayer?.connection?.videoOrientation = interfaceOrientationToVideoOrientation(orientation);
         }
         
         
